@@ -1,47 +1,43 @@
-# EvoOS — TI-84 Evo web edition
+# Evo AI: an offline AI helper for the TI-84 Evo
 
-A browser recreation of the **TI-84 Evo** graphing calculator running a custom "desktop" OS. One
-self-contained `index.html` — no build, no dependencies. Open it and use the device: tap the screen, or
-drive it with the on-screen keypad (arrow pad to move, **enter** to open, number keys feed the calculator).
+`EVOAI.py` is a single Python program that runs **on the calculator itself**, in the TI-84 Evo's
+Python App. It needs no internet (the calculator has none). Type a question at the `>` prompt and it answers.
 
-> This is a fan project and is **not** affiliated with Texas Instruments. The device shell, keypad layout and
-> 320×240 screen are modelled on the real TI-84 Evo for looks; it does not run TI software or touch real hardware.
+> Fan project, not affiliated with Texas Instruments.
 
-## Apps
+## What you can ask it
 
-- **Calculator** — full expression parser (`+ − × ÷ ^ %`, parentheses, `sin cos tan ln log √ π`, factorial,
-  DEG/RAD). The physical keypad types into it too.
-- **Grapher** — plots `y = f(x)` (e.g. `x^2`, `sin(x)*x`, `1/x`).
-- **Evo AI** — a built-in assistant. When the page runs as a **Claude artifact** it answers for real using the
-  viewer's own Claude account; anywhere else (e.g. GitHub Pages) it falls back to canned demo replies.
-- **Snake** and **2048** — playable with the arrow pad, swipe, or arrow keys; high scores saved locally.
-- **Notes** — saved in `localStorage`.
-- **Settings** — body finish (Raspberry / Graphite / Teal / Blue / Snow), app accent colour, owner greeting.
+| Type this | You get |
+|---|---|
+| `2(3+4)^2`, `sqrt(50)`, `5!`, `ans*2` | The answer (implicit multiply, `^`, factorial, last answer) |
+| `solve x^2-5x+6=0` | Every real `x` between -100 and 100 |
+| `quad 1 -5 6` | Discriminant and both roots, complex ones too |
+| `deriv x^3 at 2` | The slope at that point |
+| `integ x^2 from 0 to 3` | The definite integral |
+| `5 km to mi`, `98 f to c`, `3 cups in ml` | Unit conversions (length, mass, volume, time, speed, temperature) |
+| `factor 84`, `prime 97`, `gcd 12 18`, `lcm 4 6` | Number facts |
+| `mean 4 8 15 16`, `median ...`, `sd ...` | Statistics |
+| `15% of 80` | Percentages |
+| `quadratic formula`, `chain rule`, `soh cah toa`, `mitosis`, `photosynthesis`, ... | Short explanations of about 50 school topics |
+| `study tips`, `joke`, `roll`, `flip`, `random 1 10`, `my name is ...` | Chat and fun |
+| `help` / `bye` | The list above / quit |
 
-## Run it
+Trig uses **radians** (Python ignores the calculator's MODE screen). Use `rad(30)` to convert degrees.
 
-Just open `index.html` in any modern browser, or serve the folder:
+## Put it on your calculator
 
-```sh
-python3 -m http.server 8000   # then visit http://localhost:8000
-```
+You need the calculator, a **USB-C data cable** (some cables only charge), and **Google Chrome** on a computer.
 
-### GitHub Pages
+1. Download [`EVOAI.py`](EVOAI.py) (click it, then the download button). Keep the name `EVOAI.py`.
+2. In Chrome, go to **https://connectevo.ti.com** and accept TI's notice.
+3. Plug in the calculator and turn it on.
+4. Click **CONNECT TO CALCULATOR**, pick your calculator in the pop-up, click **Connect**.
+5. Click **SEND TO CALCULATOR** and choose `EVOAI.py`. The name on the calculator should say `EVOAI`.
+6. On the calculator, press **apps**, open **Python App**, highlight **EVOAI**, and press **Run**.
 
-Enable Pages (Settings → Pages → Deploy from branch → `main` / root) and the device is live at your
-`github.io` URL. The `.nojekyll` file keeps Pages from touching the single HTML file.
-
-## Controls
-
-| Input | Does |
-|-------|------|
-| Tap an app tile | Open it |
-| Arrow pad / arrow keys | Move the home selection · steer Snake · slide 2048 |
-| **enter** | Open the selected app · `=` in Calculator · start Snake |
-| **on** / home icon | Back to the home screen |
-| **math** / **Y=** / **prgm** / **mode** | Jump to Calculator / Grapher / Evo AI / Settings |
-| Number & operator keys | Type into the Calculator |
+If it shows up as `PYTHON01`, the file got renamed: rename it back to `EVOAI.py` and send it again.
+No devices in the pop-up? Try another cable, or make sure you're using Chrome.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
