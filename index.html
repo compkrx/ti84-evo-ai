@@ -29,6 +29,17 @@
     display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--ink);
   }
   #scaler{transform-origin:center center}
+  #stage{perspective:1700px;perspective-origin:center 40%}
+  .tiltwrap{transform-style:preserve-3d;transition:transform .18s cubic-bezier(.22,.61,.36,1);will-change:transform}
+  .hintbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;color:#b9c3dd;font-size:12px;
+    background:rgba(16,22,38,.6);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;
+    backdrop-filter:blur(8px);display:flex;gap:10px;align-items:center;opacity:.9;user-select:none}
+  .hintbar b{color:#fff;font-weight:600}
+  .hintbar{transition:opacity .6s}
+  .hintbar.fade{opacity:0}
+  .hintbar.fade:hover{opacity:.9}
+  .hintbar button{background:none;border:0;color:#8fa0c6;cursor:pointer;font:inherit;padding:0 0 0 4px;border-left:1px solid rgba(255,255,255,.15);margin-left:4px}
+  .hintbar button.on{color:#6fe3a0}
 
   /* ---------------- Device (base logical size 472 x 1040) ---------------- */
   .device{
@@ -205,7 +216,9 @@
 </style>
 </head>
 <body>
+<div id="stage">
 <div id="scaler">
+ <div class="tiltwrap" id="tilt">
   <div class="device" id="device">
     <div class="brand"><b>TI-84 Evo</b></div>
 
@@ -306,6 +319,13 @@
     <div class="keys" id="keys"></div>
     <div class="ti-logo"><span class="tdot">i</span><span>TEXAS INSTRUMENTS</span></div>
   </div>
+ </div>
+</div>
+</div>
+
+<div class="hintbar" id="hintbar">
+  <span>Move your mouse / drag to <b>look around</b></span>
+  <button id="tiltToggle" class="on">3D: on</button>
 </div>
 
 <script>
@@ -319,6 +339,30 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add
 function fit(){const d=$("#device");const s=Math.min(innerWidth/ (d.offsetWidth+30), innerHeight/(d.offsetHeight+24),1.25);
   $("#scaler").style.transform="scale("+s+")";}
 addEventListener("resize",fit);
+
+/* ---------- 3D "look around" tilt ---------- */
+const Tilt=(()=>{
+  const wrap=$("#tilt");let on=true,rx=0,ry=0,tx=0,ty=0,dragging=false,dragId=null,baseX=0,baseY=0,ox=0,oy=0,raf=null;
+  const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+  function render(){rx+=(tx-rx)*.12;ry+=(ty-ry)*.12;
+    wrap.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    if(Math.abs(tx-rx)>.05||Math.abs(ty-ry)>.05)raf=requestAnimationFrame(render);else raf=null;}
+  function kick(){if(!raf)raf=requestAnimationFrame(render);}
+  function fromHover(e){if(!on||dragging)return;const nx=(e.clientX/innerWidth)*2-1,ny=(e.clientY/innerHeight)*2-1;
+    ty=clamp(nx*13,16);tx=clamp(-ny*9,13);kick();}
+  addEventListener("mousemove",fromHover);
+  // drag to rotate further
+  const stage=$("#stage");
+  stage.addEventListener("pointerdown",e=>{if(!on)return;dragging=true;dragId=e.pointerId;baseX=e.clientX;baseY=e.clientY;ox=ty;oy=tx;});
+  addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==dragId)return;
+    ty=clamp(ox+(e.clientX-baseX)*.22,32);tx=clamp(oy-(e.clientY-baseY)*.18,24);kick();});
+  addEventListener("pointerup",e=>{if(e.pointerId===dragId)dragging=false;});
+  // device orientation (phones), opt-in free: use if already permitted
+  addEventListener("deviceorientation",e=>{if(!on||dragging||e.gamma==null)return;ty=clamp(e.gamma*.4,16);tx=clamp((e.beta-40)*.25,13);kick();},true);
+  $("#tiltToggle").onclick=function(){on=!on;this.classList.toggle("on",on);this.textContent="3D: "+(on?"on":"off");
+    if(!on){tx=ty=0;kick();}};
+  return{reset(){tx=ty=0;kick();}};
+})();
 
 /* ---------- Icons (line-art) ---------- */
 const IC={
@@ -631,6 +675,9 @@ addEventListener("keydown",e=>{Calc.key(e);Snake.key(e);G2048.key(e);
 /* ---------- init ---------- */
 markSel();fit();setTimeout(fit,50);
 setTimeout(()=>$("#boot").classList.add("gone"),2000);
+// fade the hint after a while or on first interaction
+const hb=$("#hintbar");let hbT=setTimeout(()=>hb.classList.add("fade"),6500);
+addEventListener("pointerdown",e=>{if(!e.target.closest("#hintbar")){clearTimeout(hbT);hb.classList.add("fade");}},{once:true});
 </script>
 </body>
 </html>
