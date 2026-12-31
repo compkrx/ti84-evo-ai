@@ -5,6 +5,8 @@ Python App. It needs no internet (the calculator has none). Type a question at t
 
 > Fan project, not affiliated with Texas Instruments.
 
+**Try it in your browser:** https://upwraps.pages.dev/ti84-evo-ai/ (also at https://upwraps.github.io/ti84-evo-ai/). The page runs this same `EVOAI.py` with [MicroPython](https://micropython.org) (MIT licence, files in `mp/`).
+
 ## What you can ask it
 
 | Type this | You get |
